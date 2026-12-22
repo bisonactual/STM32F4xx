@@ -789,7 +789,8 @@ static bool w5_udp_send (uint8_t sn, const uint8_t ip[4], uint16_t port, const u
         return false;
     setSn_DIPR(sn, (uint8_t *)ip);
     setSn_DPORT(sn, port);
-    setSn_TX_WR(sn, chip_put(sn, getSn_TX_WR(sn), data, len));
+    uint16_t ptr = chip_put(sn, getSn_TX_WR(sn), data, len);    // setSn_TX_WR evaluates its argument twice
+    setSn_TX_WR(sn, ptr);
     cmd(sn, Sn_CR_SEND);
     st.sends++;
     st.tx_bytes += len;
@@ -1640,7 +1641,8 @@ static void ftp_data_poll (void)
         return;
     }
     if(n) {
-        setSn_TX_WR(SOCK_FTPD, chip_put(SOCK_FTPD, getSn_TX_WR(SOCK_FTPD), work, n));
+        uint16_t ptr = chip_put(SOCK_FTPD, getSn_TX_WR(SOCK_FTPD), work, n);
+        setSn_TX_WR(SOCK_FTPD, ptr);
         cmd(SOCK_FTPD, Sn_CR_SEND);
         ftp.dsending = true;
         st.tx_bytes += n;
@@ -1716,7 +1718,8 @@ static void ftp_poll (void)
             if(!ftp.sending && ftp.out_n) {
                 uint16_t room = getSn_TX_FSR(SOCK_FTP), n = ftp.out_n > room ? room : ftp.out_n;
                 if(n) {
-                    setSn_TX_WR(SOCK_FTP, chip_put(SOCK_FTP, getSn_TX_WR(SOCK_FTP), (uint8_t *)ftp.out, n));
+                    uint16_t ptr = chip_put(SOCK_FTP, getSn_TX_WR(SOCK_FTP), (uint8_t *)ftp.out, n);
+                    setSn_TX_WR(SOCK_FTP, ptr);
                     cmd(SOCK_FTP, Sn_CR_SEND);
                     ftp.sending = true;
                     memmove(ftp.out, ftp.out + n, ftp.out_n - n);
