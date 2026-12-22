@@ -1265,8 +1265,12 @@ static void ftp_reply (const char *fmt, ...)
     ftp.out[ftp.out_n++] = '\n';
 }
 
+// An upload is written under this name and gets its own once it is complete: a job can't open half a file, and a broken
+// upload leaves the file it was to replace. On the card, as every file here (a rename can't cross file systems).
+#define FTP_TEMP "/FTPTEMP.UPL"
+
 // The path an argument names: absolute, or under the working directory. NULL (and 501) without one. It stays through a
-// transfer (the commands that name a file are refused meanwhile): ftp_data_close() deletes a broken upload by it.
+// transfer (the commands that name a file are refused meanwhile): ftp_store() names the upload by it.
 static char ftp_name[sizeof(ftp.cwd) + 64];
 
 static char *ftp_path (const char *arg)
@@ -1283,9 +1287,42 @@ static char *ftp_path (const char *arg)
     return ftp_name;
 }
 
+// Can path be uploaded to? Asked before the upload, as the file itself is only made after it.
+static bool ftp_can_store (char *path)
+{
+    vfs_stat_t st;
+    char *name = strrchr(path, '/');
+    bool ok = name[1] && strcasecmp(name, FTP_TEMP);
+
+    if(ok && name != path) {
+        *name = '\0';
+        ok = vfs_stat(path, &st) == 0 && st.st_mode.directory;
+        *name = '/';
+    }
+
+    return ok && (vfs_stat(path, &st) != 0 || !(st.st_mode.directory || st.st_mode.read_only));
+}
+
+// A complete upload gets its name, in place of the file that had it. Not while a job runs: it may be running that file.
+static bool ftp_store (void)
+{
+    vfs_stat_t st;
+    bool old = vfs_stat(ftp_name, &st) == 0;
+
+    if(!stream_is_file() && !(old && vfs_unlink(ftp_name))) {
+        if(vfs_rename(FTP_TEMP, ftp_name) == 0)
+            return true;
+        if(old)                             // the old file is gone: the upload is the only copy, so it stays
+            return false;
+    }
+    vfs_unlink(FTP_TEMP);
+
+    return false;
+}
+
 // The transfer's end: its file or directory closed, the data connection told to close (it finishes on its own: an
 // immediate close could cut what the client has not acknowledged yet). ftp_data_reset() before the socket is reused.
-// An upload that is not complete, or whose file does not close without an error, is deleted: true if it is on the card.
+// An upload that is not complete, or whose file does not close without an error, is deleted: true if it is stored.
 static bool ftp_data_close (bool complete)
 {
     bool stored = false;
@@ -1293,8 +1330,12 @@ static bool ftp_data_close (bool complete)
     if(ftp.file) {
         vfs_close(ftp.file);
         ftp.file = NULL;
-        if(ftp.xfer == Ftp_Stor && !(stored = complete && vfs_errno == 0))
-            vfs_unlink(ftp_name);
+        if(ftp.xfer == Ftp_Stor) {
+            if(complete && vfs_errno == 0)
+                stored = ftp_store();
+            else
+                vfs_unlink(FTP_TEMP);
+        }
     }
     if(ftp.dir) {
         vfs_closedir(ftp.dir);
@@ -1448,7 +1489,7 @@ static void ftp_command (char *line)
         char *path = ftp_path(arg), msg[96];
         if(!path)
             return;
-        if(!(ftp.file = vfs_open(path, "wb")))
+        if(!ftp_can_store(path) || !(ftp.file = vfs_open(FTP_TEMP, "wb")))
             ftp_reply("550 Requested action not taken.");
         else {
             snprintf(msg, sizeof(msg), "150 Opening BINARY mode data connection for %s.", arg);
