@@ -1246,7 +1246,7 @@ static struct {
     bool source_done, failed;
     uint32_t sessions, retr_bytes, stor_bytes, transfers;
 } ftp = { .pasv_port = 4096 };
-static uint32_t ftp_wait_ms;    // since when the client's data connection is waited for (0: not yet)
+static uint32_t ftp_wait_ms;    // since when the client's data connection is waited for (0: not yet), or no data has moved
 
 static void ftp_reply (const char *fmt, ...)
 {
@@ -1615,6 +1615,13 @@ static void ftp_finish (const char *msg)
     ftp_reply("%s", msg);
 }
 
+// No data has moved for a minute: the client hangs with its connection open, and would keep the file and the server.
+static void ftp_check_stall (void)
+{
+    if(hal.get_elapsed_ticks() - ftp_wait_ms > 60000u)
+        ftp_finish("426 Connection closed; transfer aborted.");
+}
+
 // The data connection: a listing or a file out, a file in; the end of each, 226 (or why not).
 static void ftp_data_poll (void)
 {
@@ -1627,8 +1634,10 @@ static void ftp_data_poll (void)
 
     if(ir) {
         setSn_IR(SOCK_FTPD, ir);
-        if(ir & Sn_IR_SENDOK)
+        if(ir & Sn_IR_SENDOK) {
             ftp.dsending = false;
+            ftp_wait_ms = hal.get_elapsed_ticks();
+        }
         if(ir & Sn_IR_TIMEOUT)
             ftp.failed = true;
     }
@@ -1637,6 +1646,7 @@ static void ftp_data_poll (void)
             return;
         if(sr == SOCK_ESTABLISHED || sr == SOCK_CLOSE_WAIT) {   // CLOSE_WAIT: a small file, sent and closed already
             ftp.data_open = true;
+            ftp_wait_ms = hal.get_elapsed_ticks();
         } else {
             if(!ftp_wait_ms)
                 ftp_wait_ms = hal.get_elapsed_ticks();
@@ -1663,21 +1673,29 @@ static void ftp_data_poll (void)
             ftp.stor_bytes += n;
             moved += n;
         }
+        if(moved)
+            ftp_wait_ms = hal.get_elapsed_ticks();
         if(sr == SOCK_CLOSE_WAIT && getSn_RX_RSR(SOCK_FTPD) == 0)   // the client closed in order, and it is all here
             ftp_reply(ftp_data_close(true) ? "226 Closing data connection." :
                                              "451 Requested action aborted: local error in processing.");
+        else
+            ftp_check_stall();
         return;
     }
 
-    if(ftp.dsending)
+    if(ftp.dsending) {
+        ftp_check_stall();
         return;
+    }
     if(ftp.source_done) {
         ftp_finish("226 Closing data connection.");
         return;
     }
     uint16_t room = getSn_TX_FSR(SOCK_FTPD);
-    if(room < 200)
+    if(room < 200) {
+        ftp_check_stall();
         return;
+    }
     uint16_t n = ftp_source(room);
     if(ftp.failed) {
         ftp_finish("451 Requested action aborted: local error in processing.");
