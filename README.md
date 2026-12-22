@@ -9,6 +9,10 @@ This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with 
 Everything else is as Expatria ships it: the same pins, plugins, build variants, motion settings, E-stop, door and probe
 protection. Each change can be turned off on its own.
 
+> **Don't use the 4-axis files yet.** `4axis_eth_sd_prb` didn't start on the bench A7 (22 December 2026): USB appeared, but the
+> board answered nothing. Whether the stock 4-axis file does the same isn't known yet. The other files that haven't been on a
+> board may be affected too.
+>
 > **Bench tested, not machine tested.** One variant, `printnc_eth_sd`, has passed its USB and Ethernet tests on a real A7 with
 > nothing else connected. The other 16 variants have only been built. Nothing has driven a machine. Treat it as a preview.
 
