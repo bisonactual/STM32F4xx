@@ -29,19 +29,19 @@ is what grblHAL uses nearly everywhere; double precision stays in software.
 
 | Variant | RAM, stock | RAM, here | RAM saved | Flash, stock | Flash, here |
 |---|---:|---:|---:|---:|---:|
-| [`ygang_eth_sd_prb_4x`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_4X_20260225_220226_W5500NET_HF.uf2) | 74,052 | 43,768 | **30,284** | 353,920 | 326,584 |
-| [`printnc_eth_sd`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_20260225_220226_W5500NET_HF.uf2) | 74,504 | 44,236 | **30,268** | 352,104 | 324,728 |
-| [`printnc_eth_sd_4x`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_4X_20260225_220226_W5500NET_HF.uf2) | 74,080 | 43,800 | **30,280** | 354,064 | 326,720 |
-| [`ygang_eth_sd_prb`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,692 | **30,264** | 351,632 | 324,504 |
-| [`3axis_eth_sd_prb`](firmware/FLEXI_HAL_3AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,816 | 43,536 | **30,280** | 350,952 | 323,800 |
-| [`4axis_eth_sd_prb`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,964 | 43,680 | **30,284** | 353,496 | 326,160 |
-| [`4axis_eth_sd_prb_door`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_DR_20260225_220226_W5500NET_HF.uf2) | 73,992 | 43,712 | **30,280** | 353,640 | 326,296 |
-| [`5axis_eth_sd_prb`](firmware/FLEXI_HAL_5AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,308 | 44,044 | **30,264** | 354,696 | 327,344 |
-| [`xgang_ygang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,044 | 43,772 | **30,272** | 351,856 | 324,712 |
-| [`xgang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,692 | **30,264** | 351,640 | 324,512 |
-| [`5axis_billmill_jerk`](firmware/FLEXI_HAL_5AXIS_billmill_jerk_20260225_220226_W5500NET_HF.uf2) | 71,852 | 41,580 | **30,272** | 355,584 | 328,240 |
-| [`3axis_billmill`](firmware/FLEXI_HAL_3AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 72,720 | 42,436 | **30,284** | 361,840 | 334,720 |
-| [`5axis_billmill`](firmware/FLEXI_HAL_5AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 73,280 | 43,004 | **30,276** | 365,440 | 338,104 |
+| [`ygang_eth_sd_prb_4x`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_4X_20260225_220226_W5500NET_HF.uf2) | 74,052 | 43,776 | **30,276** | 353,920 | 327,016 |
+| [`printnc_eth_sd`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_20260225_220226_W5500NET_HF.uf2) | 74,504 | 44,244 | **30,260** | 352,104 | 325,160 |
+| [`printnc_eth_sd_4x`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_4X_20260225_220226_W5500NET_HF.uf2) | 74,080 | 43,808 | **30,272** | 354,064 | 327,160 |
+| [`ygang_eth_sd_prb`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,632 | 324,936 |
+| [`3axis_eth_sd_prb`](firmware/FLEXI_HAL_3AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,816 | 43,544 | **30,272** | 350,952 | 324,232 |
+| [`4axis_eth_sd_prb`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,964 | 43,688 | **30,276** | 353,496 | 326,592 |
+| [`4axis_eth_sd_prb_door`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_DR_20260225_220226_W5500NET_HF.uf2) | 73,992 | 43,720 | **30,272** | 353,640 | 326,736 |
+| [`5axis_eth_sd_prb`](firmware/FLEXI_HAL_5AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,308 | 44,052 | **30,256** | 354,696 | 327,784 |
+| [`xgang_ygang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,044 | 43,780 | **30,264** | 351,856 | 325,152 |
+| [`xgang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,640 | 324,944 |
+| [`5axis_billmill_jerk`](firmware/FLEXI_HAL_5AXIS_billmill_jerk_20260225_220226_W5500NET_HF.uf2) | 71,852 | 41,588 | **30,264** | 355,584 | 328,680 |
+| [`3axis_billmill`](firmware/FLEXI_HAL_3AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 72,720 | 42,444 | **30,276** | 361,840 | 335,152 |
+| [`5axis_billmill`](firmware/FLEXI_HAL_5AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 73,280 | 43,012 | **30,268** | 365,440 | 338,536 |
 | [`printnc`](firmware/FLEXI_HAL_PRINTNC_20260225_220226_HF.uf2) | 30,476 | 30,476 | none | 267,736 | 266,144 |
 | [`3axis_prb`](firmware/FLEXI_HAL_3AXIS_PRB_20260225_220226_HF.uf2) | 30,316 | 30,316 | none | 267,132 | 265,540 |
 | [`4axis_prb`](firmware/FLEXI_HAL_4AXIS_PRB_20260225_220226_HF.uf2) | 30,448 | 30,448 | none | 269,460 | 267,668 |
@@ -53,7 +53,7 @@ the bootloader. RAM not used here is left for the heap and the stack.
 Which change does what:
 
 - **RAM:** all of the saving comes from the networking. Hardware floating point changes no RAM figure.
-- **Flash:** about 25.5 KB of the saving comes from the networking, and 1.6 to 1.8 KB from hardware floating point.
+- **Flash:** about 25 KB of the saving comes from the networking, and 1.6 to 1.8 KB from hardware floating point.
 - **Speed:** any gain in motion planning comes from hardware floating point.
 
 The last four variants have no Ethernet, so they only get the floating point change.
@@ -64,7 +64,7 @@ The last four variants have no Ethernet, so they only get the floating point cha
 |---|---|---|
 | Telnet | yes | yes |
 | Websocket | yes | yes |
-| FTP to the SD card | yes | yes, one client at a time |
+| FTP to the SD card | yes | yes, one client at a time. An upload that breaks off is deleted, not left half written |
 | Static address, and handing an address to a PC plugged straight in | yes | yes, and `$795=0` turns the address server off |
 | DHCP (`$301=1`) | yes | yes |
 | AutoIP (`$301=2`) | listed | treated as DHCP |
@@ -75,7 +75,16 @@ Two settings are new. `$795` is the address server on a static address (on, as s
 is on a normal network with a router**, because two address servers on one network cause trouble. `$796` is a DNS server
 for a static address (none by default).
 
-`$NETW`, `$NETX` and `$NETS` print network counters, for fault finding.
+`$NETW`, `$NETX` and `$NETS` print network counters, for fault finding. `$NETDNS=<name>` looks a name up, and only works
+when the machine is idle.
+
+Known limits:
+
+- One pass of the network code has no time limit. With a slow SD card, an FTP transfer can hold up the main loop for as
+  long as the card takes over a few blocks. Avoid FTP while the machine is moving.
+- The DHCP client is simple: it repeats its request at a fixed interval. If a router stops answering halfway, unplug the
+  cable and plug it back in, or restart the board.
+- A command the W5500 doesn't take is counted (`cr_stuck` in `$NETW`), not tried again.
 
 ## Installing
 
@@ -104,6 +113,7 @@ remove the `pre:flexi_hardfloat.py` line there.
 ## What was changed
 
 - **`Src/net_w5500.c` and `Inc/net_w5500.h`**: the new networking.
+- **`sdcard/fs_fatfs.c`**: one line, so that an error when a file is closed can be seen.
 - **`Src/driver.c`**: starts it in place of the stock one (three places and an include).
 - **`flexi_hardfloat.py`**: `-mfpu=fpv4-sp-d16 -mfloat-abi=hard` for the compiler and the linker.
 - **`platformio.ini`**: `NET_W5500_SOCKETS=1`, and the line that runs `flexi_hardfloat.py`.
@@ -123,11 +133,14 @@ grblHAL's core is untouched. `git log` has each step on its own, starting from t
 - Every other plugin reserves its place in the settings before this code does, so none of them moves.
 - **The SD card and the network share one bus.** The stock card driver finishes each transfer without letting anything
   else run, and all the network code runs in the same foreground loop, so neither can cut into the other.
-- FTP refuses file commands while a job runs from the card, as stock does.
+- FTP refuses file commands while a job runs from the card, as stock does, and ends a transfer if a job starts.
+- The code was reviewed separately, and what it found is fixed or listed under the known limits.
 - Every `.uf2` starts at 0x08010000, after the bootloader, and is marked for the STM32F4.
 
-Still to do on a real A7: start-up, settings kept across the flash, telnet, websocket, FTP, DHCP, and a job from the SD
-card with a network client connected.
+Still to do on a real A7: start-up, settings kept across the flash, telnet, websocket, FTP, DHCP, pulling the cable, and
+a job from the SD card with a network client connected.
+
+Not tested, and not planned: the board handing an address to a PC on a direct cable.
 
 ## Credits and licence
 
