@@ -141,8 +141,7 @@ grblHAL's core is untouched. `git log` has each step on its own, starting from t
 - The code was reviewed separately, and what it found is fixed or listed under the known limits.
 - Every `.uf2` starts at 0x08010000, after the bootloader, and is marked for the STM32F4.
 
-On a real A7, over USB, with `printnc_eth_sd` (22 December 2026). That was the build of commit 31dde43; three fixes in the
-networking have been made since, and the firmware here has not been on a board yet:
+On a real A7, over USB, with `printnc_eth_sd` (22 December 2026), the file in `firmware/`:
 
 - It starts, and `$UF2` takes it back to the bootloader.
 - Free memory in `$I`: 33K with stock, 62K here.
