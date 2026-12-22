@@ -34,3 +34,6 @@ driver commit records, so a clone or a ZIP download builds as it is:
 
 One differs from what the driver commit records: `rgb` is recorded at `e370cb801619fa1955ef7031bb8fe332fc561d7b`, which was never published. The newest
 published commit is used instead.
+
+Seven files (a linker script, `flexihal_atc/CMakeLists.txt` and five macro and table files under `flexihal_atc`) have Windows line
+endings upstream. The driver's `.gitattributes` turns them into Unix ones here. Nothing else differs.
