@@ -79,6 +79,7 @@
 #define SOCK_DHCP       4       // the DHCP client (DHCP mode), or the server grblHAL runs on a static address
 #define SOCK_DNS        5
 #define NET_RX_CHUNK    512     // most bytes moved from the chip into a stream per pass
+#define NET_RX_FRONT    16      // most bytes looked at while the stream has no room (realtime commands)
 #define NET_LINK_MS     200     // how often the PHY's link bit is read
 #define NET_HOUSE_MS    50      // how often the connections are looked after without an interrupt
 #define NET_CR_SPINS    1000    // the chip takes a command in microseconds: a bound, not a wait
@@ -242,20 +243,24 @@ static void s_rx_cancel (sess_t *s)
     s->rxbuf.head = BUFNEXT(s->rxbuf.head, s->rxbuf);
 }
 
-// A received character: realtime commands act at once, the rest is buffered for the protocol loop.
-static void s_rx_put (sess_t *s, uint8_t c)
+// A received character: realtime commands act at once, the rest is buffered for the protocol loop. False: the buffer
+// is full and c is no realtime command, so it stays in the chip and is offered again.
+static bool s_rx_put (sess_t *s, uint8_t c)
 {
     if(hal.stream.type == StreamType_MPG)       // an MPG has the machine: input from here is dropped
-        return;
+        return true;
+    if(!s_rx_free(s) && ((c >= ' ' && c < 0x7F && c != CMD_STATUS_REPORT_LEGACY && c != CMD_CYCLE_START_LEGACY &&
+                           c != CMD_FEED_HOLD_LEGACY) || c == '\r' || c == '\n'))
+        return false;                           // never a realtime command: not shown to the handler twice
     if(!s->enqueue_rt(c)) {
         uint_fast16_t next = BUFNEXT(s->rxbuf.head, s->rxbuf);
         if(next == s->rxbuf.tail)
-            s->rxbuf.overflow = true;
-        else {
-            s->rxbuf.data[s->rxbuf.head] = c;
-            s->rxbuf.head = next;
-        }
+            return false;
+        s->rxbuf.data[s->rxbuf.head] = c;
+        s->rxbuf.head = next;
     }
+
+    return true;
 }
 
 static uint16_t s_tx_count (sess_t *s)
@@ -514,7 +519,9 @@ static void ws_frame_done (sess_t *s)
     s->plen = s->pidx = 0;
 }
 
-static void ws_rx_byte (sess_t *s, uint8_t b)
+// One byte from the chip. False: a character of the stream's that its buffer has no room for: nothing has changed, and
+// the same byte comes again.
+static bool ws_rx_byte (sess_t *s, uint8_t b)
 {
     if(s->ws == Ws_Http) {
         if(http_n < WS_HTTP_MAX) {
@@ -526,20 +533,20 @@ static void ws_rx_byte (sess_t *s, uint8_t b)
             s->close_after = true;
             st.ws_bad++;
         }
-        return;
+        return true;
     }
 
     if(s->ws != Ws_Open)
-        return;
+        return true;
 
     if(s->plen == 0 || s->pidx >= s->plen) {    // a frame's header
         s->fh[s->fh_n++] = b;
         if(s->fh_n < 2)
-            return;
+            return true;
         uint8_t len7 = s->fh[1] & 0x7F, ext = len7 == 126 ? 2 : len7 == 127 ? 8 : 0;
         uint8_t need = 2 + ext + ((s->fh[1] & 0x80) ? 4 : 0);
         if(s->fh_n < need)
-            return;
+            return true;
         s->opcode = s->fh[0] & 0x0F;
         uint32_t len = len7;
         if(ext == 2)
@@ -556,23 +563,27 @@ static void ws_rx_byte (sess_t *s, uint8_t b)
         s->ctl_in_n = 0;
         if(len == 0)
             ws_frame_done(s);
-        return;
+        return true;
     }
 
     uint8_t c = b ^ s->mask[s->pidx & 3];       // the payload, unmasked
-    s->pidx++;
-    if(s->opcode <= 0x2)                        // continuation, text, binary: the stream's input
-        s_rx_put(s, c);
-    else if(s->ctl_in_n < WS_CTL_MAX)
+    if(s->opcode <= 0x2) {                      // continuation, text, binary: the stream's input
+        if(!s_rx_put(s, c))
+            return false;
+    } else if(s->ctl_in_n < WS_CTL_MAX)
         s->ctl_in[s->ctl_in_n++] = c;
-    if(s->pidx == s->plen)
+    if(++s->pidx == s->plen)
         ws_frame_done(s);
+
+    return true;
 }
 
 // ---- moving data between the chip and a connection ---------------------------------------------------------------
 
 // What the chip has received, into the stream (through the websocket's frame parser for that one), as much as the
 // stream's buffer takes; the rest waits in the chip (TCP's window holds the sender back) and is fetched as room frees.
+// With no room at all (a feed hold: the buffer stays full) the front of what waits is still looked at, so that realtime
+// commands act, up to the first character that has to wait. Only what was taken is released in the chip.
 static void s_receive (sess_t *s)
 {
     static uint8_t buf[NET_RX_CHUNK];
@@ -582,25 +593,26 @@ static void s_receive (sess_t *s)
         s->rx_pending = false;
         return;
     }
+    if(room == 0)
+        room = NET_RX_FRONT;
     if(n > room)
         n = room;
     if(n > sizeof(buf))
         n = sizeof(buf);
-    if(!n) {
-        s->rx_pending = true;
-        return;
+
+    uint16_t rd = getSn_RX_RD(s->sn), k = 0;
+
+    WIZCHIP_READ_BUF(((uint32_t)rd << 8) + (WIZCHIP_RXBUF_BLOCK(s->sn) << 3), buf, n);
+    while(k < n && (s->kind == Sess_Telnet ? s_rx_put(s, buf[k]) : ws_rx_byte(s, buf[k])))
+        k++;
+    if(k) {
+        rd += k;
+        setSn_RX_RD(s->sn, rd);
+        cmd(s->sn, Sn_CR_RECV);
+        st.rx_bytes += k;
+        st.rx_chunks++;
     }
-    wiz_recv_data(s->sn, buf, n);
-    cmd(s->sn, Sn_CR_RECV);
-    st.rx_bytes += n;
-    st.rx_chunks++;
     s->rx_pending = getSn_RX_RSR(s->sn) != 0;
-    for(uint16_t k = 0; k < n; k++) {
-        if(s->kind == Sess_Telnet)
-            s_rx_put(s, buf[k]);
-        else
-            ws_rx_byte(s, buf[k]);
-    }
 }
 
 // One send command: a waiting control frame (or the HTTP answer) first, else what the stream has to send, framed for
