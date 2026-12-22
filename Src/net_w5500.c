@@ -1518,7 +1518,7 @@ static void ftp_data_poll (void)
     if(!ftp.data_open) {
         if(!ftp.data_wanted)
             return;
-        if(sr == SOCK_ESTABLISHED) {
+        if(sr == SOCK_ESTABLISHED || sr == SOCK_CLOSE_WAIT) {   // CLOSE_WAIT: a small file, sent and closed already
             ftp.data_open = true;
             t_wait = 0;
         } else {
