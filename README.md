@@ -56,7 +56,7 @@ Small changes/warnings:
 ## Installing
 
 1. **Save your settings.** They should survive: the change adds its two settings after all
-   the others and moves none of them. A test on one board kept all 147, butalways backup.
+   the others and moves none of them. A test on one board kept all 147, but always back up.
 2. Pick the file for your machine in [`firmware/`](firmware). Use the same variant you run now. `_W5500NET` in the name
    means the new networking, `_HF` hardware floating point. 
 3. Put the board into bootloader mode: `$UF2` in console, or double-press reset. A USB drive appears.
