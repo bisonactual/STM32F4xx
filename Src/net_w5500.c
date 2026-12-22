@@ -1886,7 +1886,9 @@ static void report_options (bool newopt)
         return;
     }
 
-    hal.stream.write("[WIZCHIP:" _WIZCHIP_ID_ "]" ASCII_EOL "[MAC:");
+    hal.stream.write("[WIZCHIP:");
+    hal.stream.write(_WIZCHIP_ID_);         // on its own: WIZnet's text has a terminator inside
+    hal.stream.write("]" ASCII_EOL "[MAC:");
     hal.stream.write(networking_mac_to_string(mac_addr));
     hal.stream.write("]" ASCII_EOL "[IP:");
     hal.stream.write(network_status.link_up ? ip_text : "");
