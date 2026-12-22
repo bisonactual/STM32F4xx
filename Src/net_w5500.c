@@ -1262,30 +1262,36 @@ static void ftp_reply (const char *fmt, ...)
     ftp.out[ftp.out_n++] = '\n';
 }
 
-// The path an argument names: absolute, or under the working directory. NULL (and 501) without one.
+// The path an argument names: absolute, or under the working directory. NULL (and 501) without one. It stays through a
+// transfer (the commands that name a file are refused meanwhile): ftp_data_close() deletes a broken upload by it.
+static char ftp_name[sizeof(ftp.cwd) + 64];
+
 static char *ftp_path (const char *arg)
 {
-    static char path[sizeof(ftp.cwd) + 64];
-
     if(!arg || !*arg) {
         ftp_reply("501 Syntax error in parameters or arguments.");
         return NULL;
     }
     if(*arg == '/')
-        snprintf(path, sizeof(path), "%s", arg);
+        snprintf(ftp_name, sizeof(ftp_name), "%s", arg);
     else
-        snprintf(path, sizeof(path), "%s%s%s", ftp.cwd, ftp.cwd[1] ? "/" : "", arg);
+        snprintf(ftp_name, sizeof(ftp_name), "%s%s%s", ftp.cwd, ftp.cwd[1] ? "/" : "", arg);
 
-    return path;
+    return ftp_name;
 }
 
 // The transfer's end: its file or directory closed, the data connection told to close (it finishes on its own: an
 // immediate close could cut what the client has not acknowledged yet). ftp_data_reset() before the socket is reused.
-static void ftp_data_close (void)
+// An upload that is not complete, or whose file does not close without an error, is deleted: true if it is on the card.
+static bool ftp_data_close (bool complete)
 {
+    bool stored = false;
+
     if(ftp.file) {
         vfs_close(ftp.file);
         ftp.file = NULL;
+        if(ftp.xfer == Ftp_Stor && !(stored = complete && vfs_errno == 0))
+            vfs_unlink(ftp_name);
     }
     if(ftp.dir) {
         vfs_closedir(ftp.dir);
@@ -1297,6 +1303,8 @@ static void ftp_data_close (void)
     ftp.xfer = Ftp_None;
     ftp.data_open = ftp.data_wanted = ftp.dsending = ftp.source_done = ftp.failed = false;
     ftp_wait_ms = 0;
+
+    return stored;
 }
 
 // A transfer: the data connection (listening since PASV, or made now to the PORT address), then 150.
@@ -1384,7 +1392,7 @@ static void ftp_command (char *line)
             ftp_reply("200 Command okay.");
         }
     } else if(!strcmp(line, "PASV")) {
-        ftp_data_close();
+        ftp_data_close(false);
         ftp_data_reset();
         if(++ftp.pasv_port > 0x7FFF)
             ftp.pasv_port = 4096;
@@ -1503,7 +1511,7 @@ static void ftp_command (char *line)
             ftp_reply("502 Command not implemented.");
     } else if(!strcmp(line, "ABOR")) {
         bool was = ftp.xfer != Ftp_None;
-        ftp_data_close();
+        ftp_data_close(false);
         ftp_reply(was ? "426 Connection closed; transfer aborted." : "226 Closing data connection.");
         if(was)
             ftp_reply("226 Closing data connection.");
@@ -1522,6 +1530,10 @@ static uint16_t ftp_source (uint16_t room)
         room = sizeof(work);
     if(ftp.xfer == Ftp_Retr) {
         size_t got = vfs_read(work, 1, room, ftp.file);
+        if(vfs_errno) {                     // not the end of the file: the card
+            ftp.failed = true;
+            return 0;
+        }
         if(got == 0 || vfs_eof(ftp.file))
             ftp.source_done = true;
         ftp.retr_bytes += got;
@@ -1555,7 +1567,7 @@ static uint16_t ftp_source (uint16_t room)
 
 static void ftp_finish (const char *msg)
 {
-    ftp_data_close();
+    ftp_data_close(false);
     ftp_reply("%s", msg);
 }
 
@@ -1584,6 +1596,10 @@ static void ftp_data_poll (void)
             return;
         }
     }
+    if(ftp.failed || (sr != SOCK_ESTABLISHED && !(sr == SOCK_CLOSE_WAIT && ftp.xfer == Ftp_Stor))) {
+        ftp_finish("426 Connection closed; transfer aborted.");     // timed out, reset, or gone before the end
+        return;
+    }
     if(ftp.xfer == Ftp_Stor) {
         uint16_t n, moved = 0;
         while(moved < 2048u && (n = getSn_RX_RSR(SOCK_FTPD)) > 0) {
@@ -1598,15 +1614,12 @@ static void ftp_data_poll (void)
             ftp.stor_bytes += n;
             moved += n;
         }
-        if((sr == SOCK_CLOSE_WAIT || sr == SOCK_CLOSED) && getSn_RX_RSR(SOCK_FTPD) == 0)
-            ftp_finish("226 Closing data connection.");
+        if(sr == SOCK_CLOSE_WAIT && getSn_RX_RSR(SOCK_FTPD) == 0)   // the client closed in order, and it is all here
+            ftp_reply(ftp_data_close(true) ? "226 Closing data connection." :
+                                             "451 Requested action aborted: local error in processing.");
         return;
     }
 
-    if(sr != SOCK_ESTABLISHED) {            // the client went before the end
-        ftp_finish("426 Connection closed; transfer aborted.");
-        return;
-    }
     if(ftp.dsending)
         return;
     if(ftp.source_done) {
@@ -1617,6 +1630,10 @@ static void ftp_data_poll (void)
     if(room < 200)
         return;
     uint16_t n = ftp_source(room);
+    if(ftp.failed) {
+        ftp_finish("451 Requested action aborted: local error in processing.");
+        return;
+    }
     if(n) {
         setSn_TX_WR(SOCK_FTPD, chip_put(SOCK_FTPD, getSn_TX_WR(SOCK_FTPD), work, n));
         cmd(SOCK_FTPD, Sn_CR_SEND);
@@ -1629,7 +1646,7 @@ static void ftp_data_poll (void)
 // The cable is out: the transfer given up, both connections closed.
 static void ftp_link_lost (void)
 {
-    ftp_data_close();
+    ftp_data_close(false);
     cmd(SOCK_FTPD, Sn_CR_CLOSE);
     cmd(SOCK_FTP, Sn_CR_CLOSE);
     setSn_IR(SOCK_FTPD, 0xFF);
@@ -1653,7 +1670,7 @@ static void ftp_poll (void)
     switch(sr) {
 
         case SOCK_CLOSED:
-            ftp_data_close();
+            ftp_data_close(false);
             setSn_MR(SOCK_FTP, Sn_MR_TCP | Sn_MR_ND);
             setSn_PORT(SOCK_FTP, network.ftp_port);
             setSn_IMR(SOCK_FTP, Sn_IR_CON | Sn_IR_DISCON | Sn_IR_RECV | Sn_IR_TIMEOUT | Sn_IR_SENDOK);
@@ -1667,7 +1684,7 @@ static void ftp_poll (void)
 
         case SOCK_ESTABLISHED:
             if((ir & Sn_IR_CON) || prev != SOCK_ESTABLISHED) {     // a new session (one at a time, as grblHAL's)
-                ftp_data_close();
+                ftp_data_close(false);
                 ftp.line_n = ftp.out_n = 0;
                 ftp.sending = ftp.quit = ftp.passive = false;
                 strcpy(ftp.cwd, "/");
@@ -1704,13 +1721,13 @@ static void ftp_poll (void)
                 }
             }
             if(ftp.quit && !ftp.out_n && !ftp.sending) {
-                ftp_data_close();
+                ftp_data_close(false);
                 cmd(SOCK_FTP, Sn_CR_DISCON);
             }
             break;
 
         case SOCK_CLOSE_WAIT:
-            ftp_data_close();
+            ftp_data_close(false);
             cmd(SOCK_FTP, Sn_CR_DISCON);
             break;
 
