@@ -159,7 +159,7 @@ The tests below, with `printnc_eth_sd`, were done just before the keypad and too
 file in `firmware/`. Over USB:
 
 - It starts, and `$UF2` takes it back to the bootloader.
-- Free memory in `$I`: 33K with stock, 62K here.
+- Free memory in `$I`: 24K with stock, 54K here, with the default planner of 128 blocks.
 - All 147 settings were the same after going from stock to this, back to stock, and to this again.
 - A file sent to the SD card ran in check mode to its end (3,000 and 30,000 lines). An error put in
   near the end of another was reported at the right line.
