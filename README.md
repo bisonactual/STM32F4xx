@@ -51,8 +51,8 @@ The four variants without Ethernet don't use the change. Their firmware is byte 
 | Websocket | yes | yes |
 | FTP to the SD card | yes | yes, one client at a time |
 | Static address, and handing an address to a PC plugged straight in | yes | yes, and `$795=0` turns the address server off |
-| DHCP | yes | yes |
-| AutoIP (`$302=2`) | listed | treated as DHCP |
+| DHCP (`$301=1`) | yes | yes |
+| AutoIP (`$301=2`) | listed | treated as DHCP |
 | Ping | yes | yes, answered by the chip |
 | WebUI, HTTP, WebDAV, mDNS, SSDP, MQTT, Modbus TCP | not in Expatria's A7 builds | not supported: the build stops with an error if you turn one on |
 

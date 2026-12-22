@@ -5,7 +5,7 @@
   socket 0, with lwIP doing TCP/IP in the F446's RAM (heap, packet pool, protocol state). The W5500 has TCP/IP in
   hardware: 8 sockets and 32 KB of buffer memory of its own. This module uses that instead, through WIZnet's register
   access (ioLibrary, already in the driver), and takes enet.c's place in the driver: the same network settings ($70,
-  $300-$307, the MAC), in the same block at the same place in the settings store, so no other setting moves.
+  $300-$308, the MAC), in the same block at the same place in the settings store, so no other setting moves.
   Built when NET_W5500_SOCKETS is 1 (platformio.ini); without it the driver uses lwIP as before.
 
   What it does: telnet on socket 0; the websocket on socket 1 (the HTTP upgrade, frames, ping, pong and close, a ping
