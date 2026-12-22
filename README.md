@@ -130,8 +130,8 @@ remove the `pre:flexi_hardfloat.py` line there.
 - **`platformio.ini`**: `NET_W5500_SOCKETS=1`, and the line that runs `flexi_hardfloat.py`.
 - **`keypad/keypad.c` and `flexihal_atc/flexihal_atc.c`**: a fix for a fault in the stock code. Both plugins use the spindle from
   1 second after power-up, but there is none until start-up is finished, and start-up takes longer than that when the settings go
-  back to their defaults. The keypad plugin then read through an empty pointer. In software floating point nothing
-  shows; with the FPU the board crashed and answered nothing. Both now wait.
+  back to their defaults. The keypad plugin then read through an empty pointer. The stock
+  4-axis file, in software floating point, started all the same; with the FPU the board crashed and answered nothing. Both now wait.
 - **`rgb/status_light.c`**: one duplicate function removed. Expatria's source points at a version of this plugin that was
   never published. The newest published one doesn't compile with the rest without this. Your status lights may differ
   slightly from Expatria's own release for the same reason.
