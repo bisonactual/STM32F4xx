@@ -9,8 +9,9 @@ This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with 
 Everything else is as Expatria ships it: the same pins, plugins, build variants, motion settings, E-stop, door and probe
 protection. Each change can be turned off on its own.
 
-> **Partly tested.** One variant, `printnc_eth_sd`, has passed its USB tests on a real A7. Ethernet hasn't been tested on a
-> board yet, and the other 16 variants have only been built. Nothing has driven a machine. Treat it as a preview.
+> **Bench tested, not machine tested.** One variant, `printnc_eth_sd`, has passed its USB and Ethernet tests on a real A7 with
+> nothing else connected. The other 16 variants have only been built, and DHCP hasn't been tried with this firmware. Nothing
+> has driven a machine. Treat it as a preview.
 
 ## Why
 
@@ -88,6 +89,8 @@ Known limits:
   file. If the upload finishes in the instant the job starts, the file can be swapped under the job.
 - The DHCP client is simple: it repeats its request at a fixed interval. If a router stops answering halfway, unplug the
   cable and plug it back in, or restart the board.
+- A client that stays connected but stops reading makes the board wait once the buffers are full, until it reads or goes.
+  The stock code waits in the same way.
 - A command the W5500 doesn't take is counted (`cr_stuck` in `$NETW`), not tried again.
 
 ## Installing
@@ -149,8 +152,17 @@ On a real A7, over USB, with `printnc_eth_sd` (22 December 2026), the file in `f
 - A file sent to the SD card ran in check mode to its end (3,000 and 30,000 lines). An error put in
   near the end of another was reported at the right line.
 
-Still to do on a real A7: telnet, websocket, FTP, DHCP, pulling the cable, and a job from the SD card with a network client
-connected. Then real motion.
+On the same A7 and firmware, over Ethernet through a router, with a fixed address:
+
+- Telnet and websocket: 10 connections each with the settings read whole; both at once.
+- Hold, resume and reset got through over both with the board's input buffer full, and no line was lost on resume.
+- FTP: 1 MB up and down the same (134 and 268 kB/s), 10-byte and empty files 20 times each, rename, replace. Uploads cut off
+  left nothing behind, and the file they were to replace whole. A client that hung was dropped after a minute.
+- A job from the SD card, in check mode, started during an upload of the same file: the upload ended and the job ran the old
+  file to its end, with a telnet client asking for the status all the time.
+- The cable out for about 2 s, about 30 s, and about 10 s during an upload: telnet, websocket and FTP worked again each time.
+
+Still to do on a real A7: DHCP, and real motion.
 
 Not tested, and not planned: the board handing an address to a PC on a direct cable.
 
