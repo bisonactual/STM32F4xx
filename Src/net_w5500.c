@@ -2035,7 +2035,7 @@ static void net_report_warning (void *data)
     report_message((char *)data, Message_Warning);
 }
 
-// ---- diagnosis: $NETW (traffic, connections, CPU), $NETX and $NETS (counters), $NETDNS=<name>, $NETT=<n> (n lines) --
+// ---- diagnosis: $NETW (traffic, connections, CPU), $NETX and $NETS (counters), $NETDNS=<name> (idle only) -----------
 
 static status_code_t net_command (sys_state_t state, char *line)
 {
@@ -2087,7 +2087,9 @@ static status_code_t net_command (sys_state_t state, char *line)
 #endif
         return Status_OK;
     }
-    if(!strncmp(line, "NETDNS=", 7)) {      // a name looked up through the resolver, waiting up to 4 s
+    if(!strncmp(line, "NETDNS=", 7)) {      // a name looked up through the resolver, waiting up to 4 s: idle only
+        if(state != STATE_IDLE)
+            return Status_IdleError;
         if(!dns_query(line + 7))
             hal.stream.write("[NETDNS:no server or bad name]" ASCII_EOL);
         else {
@@ -2099,14 +2101,6 @@ static status_code_t net_command (sys_state_t state, char *line)
             char a[16];
             snprintf(text, sizeof(text), "[NETDNS:%s=%s]" ASCII_EOL, dq.name, dq.ok ? ip_format((const char *)dq.addr, a) :
                                                                                        "no answer");
-            hal.stream.write(text);
-        }
-        return Status_OK;
-    }
-    if(!strncmp(line, "NETT=", 5)) {
-        unsigned long n = strtoul(line + 5, NULL, 10);
-        for(unsigned long k = 0; k < n; k++) {
-            snprintf(text, sizeof(text), "%05lu" ASCII_EOL, k);
             hal.stream.write(text);
         }
         return Status_OK;
