@@ -9,9 +9,8 @@ This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with 
 Everything else is as Expatria ships it: the same pins, plugins, build variants, motion settings, E-stop, door and probe
 protection. Each change can be turned off on its own.
 
-> **Not yet tried on a board.** All 17 variants compile, and the checks below were done on the code and the built files.
-> Both changes have run on an A7 inside another firmware (spool-motioncore), but this version and these files have not.
-> Until that test is done, treat them as a preview.
+> **Partly tested.** One variant, `printnc_eth_sd`, has passed its USB tests on a real A7. Ethernet hasn't been tested on a
+> board yet, and the other 16 variants have only been built. Nothing has driven a machine. Treat it as a preview.
 
 ## Why
 
@@ -22,7 +21,8 @@ connections and 32 KB of its own memory. This firmware lets it.
 **Floating point.** The STM32F446 has an FPU, and the driver's STM32CubeIDE project uses it. PlatformIO, which makes the
 A7 builds, needs to be told, and the stock `platformio.ini` doesn't: the stock images contain no FPU instruction at all.
 grblHAL plans its motion in floating point. In spool-motioncore's planner, measured on an A7, the same work took about a
-ninth of the time with the FPU. How much stock grblHAL gains hasn't been measured. The FPU does single precision, which
+ninth of the time with the FPU. How much stock grblHAL gains hasn't been measured: reading a file
+from the SD card in check mode, which plans no motion, runs at the same speed either way (about 7,000 lines a second). The FPU does single precision, which
 is what grblHAL uses nearly everywhere; double precision stays in software.
 
 ## What you get
@@ -89,7 +89,7 @@ Known limits:
 ## Installing
 
 1. **Save your settings.** Send `$$` and keep the answer. They should survive: the change adds its two settings after all
-   the others and moves none of them. That is from reading the code, not from a test, so keep the copy.
+   the others and moves none of them. A test on one board kept all 147, but keep the copy.
 2. Pick the file for your machine in [`firmware/`](firmware). Use the same variant you run now. `_W5500NET` in the name
    means the new networking, `_HF` hardware floating point.
 3. Put the board in its bootloader: send `$UF2`, or double-press reset. A USB drive appears.
@@ -137,8 +137,15 @@ grblHAL's core is untouched. `git log` has each step on its own, starting from t
 - The code was reviewed separately, and what it found is fixed or listed under the known limits.
 - Every `.uf2` starts at 0x08010000, after the bootloader, and is marked for the STM32F4.
 
-Still to do on a real A7: start-up, settings kept across the flash, telnet, websocket, FTP, DHCP, pulling the cable, and
-a job from the SD card with a network client connected.
+On a real A7, over USB, with `printnc_eth_sd` (22 December 2026):
+
+- It starts, and `$UF2` takes it back to the bootloader.
+- Free memory in `$I`: 33K with stock, 62K here.
+- All 147 settings were the same after going from stock to this, back to stock, and to this again.
+- A file sent to the SD card ran in check mode to its end (3,000 and 30,000 lines).
+
+Still to do on a real A7: telnet, websocket, FTP, DHCP, pulling the cable, and a job from the SD card with a network client
+connected. Then real motion.
 
 Not tested, and not planned: the board handing an address to a PC on a direct cable.
 
