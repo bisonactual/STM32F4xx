@@ -142,7 +142,8 @@ On a real A7, over USB, with `printnc_eth_sd` (22 December 2026):
 - It starts, and `$UF2` takes it back to the bootloader.
 - Free memory in `$I`: 33K with stock, 62K here.
 - All 147 settings were the same after going from stock to this, back to stock, and to this again.
-- A file sent to the SD card ran in check mode to its end (3,000 lines).
+- A file sent to the SD card ran in check mode to its end (3,000 and 30,000 lines). An error put in
+  near the end of another was reported at the right line.
 
 Still to do on a real A7: telnet, websocket, FTP, DHCP, pulling the cable, and a job from the SD card with a network client
 connected. Then real motion.
