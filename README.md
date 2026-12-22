@@ -9,12 +9,10 @@ This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with 
 Everything else is as Expatria ships it: the same pins, plugins, build variants, motion settings, E-stop, door and probe
 protection. Each change can be turned off on its own.
 
-> **Don't use the 4-axis files yet.** `4axis_eth_sd_prb` didn't start on the bench A7 (22 December 2026): USB appeared, but the
-> board answered nothing. Whether the stock 4-axis file does the same isn't known yet. The other files that haven't been on a
-> board may be affected too.
->
 > **Bench tested, not machine tested.** One variant, `printnc_eth_sd`, has passed its USB and Ethernet tests on a real A7 with
-> nothing else connected. The other 16 variants have only been built. Nothing has driven a machine. Treat it as a preview.
+> nothing else connected. Five more have been started on it: `3axis_eth_sd_prb`, `4axis_eth_sd_prb`, `4axis_prb`,
+> `5axis_eth_sd_prb` and `printnc_eth_sd_4x`. The other 11 have only been built. Nothing has driven a machine. Treat it as a
+> preview.
 
 ## Why
 
@@ -33,23 +31,23 @@ is what grblHAL uses nearly everywhere; double precision stays in software.
 
 | Variant | RAM, stock | RAM, here | RAM saved | Flash, stock | Flash, here |
 |---|---:|---:|---:|---:|---:|
-| [`ygang_eth_sd_prb_4x`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_4X_20260225_220226_W5500NET_HF.uf2) | 74,052 | 43,776 | **30,276** | 353,920 | 327,352 |
-| [`printnc_eth_sd`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_20260225_220226_W5500NET_HF.uf2) | 74,504 | 44,244 | **30,260** | 352,104 | 325,496 |
-| [`printnc_eth_sd_4x`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_4X_20260225_220226_W5500NET_HF.uf2) | 74,080 | 43,808 | **30,272** | 354,064 | 327,488 |
-| [`ygang_eth_sd_prb`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,632 | 325,272 |
-| [`3axis_eth_sd_prb`](firmware/FLEXI_HAL_3AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,816 | 43,544 | **30,272** | 350,952 | 324,560 |
-| [`4axis_eth_sd_prb`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,964 | 43,688 | **30,276** | 353,496 | 326,928 |
-| [`4axis_eth_sd_prb_door`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_DR_20260225_220226_W5500NET_HF.uf2) | 73,992 | 43,720 | **30,272** | 353,640 | 327,064 |
-| [`5axis_eth_sd_prb`](firmware/FLEXI_HAL_5AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,308 | 44,052 | **30,256** | 354,696 | 328,112 |
-| [`xgang_ygang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,044 | 43,780 | **30,264** | 351,856 | 325,480 |
-| [`xgang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,640 | 325,280 |
-| [`5axis_billmill_jerk`](firmware/FLEXI_HAL_5AXIS_billmill_jerk_20260225_220226_W5500NET_HF.uf2) | 71,852 | 41,588 | **30,264** | 355,584 | 329,000 |
-| [`3axis_billmill`](firmware/FLEXI_HAL_3AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 72,720 | 42,444 | **30,276** | 361,840 | 335,488 |
-| [`5axis_billmill`](firmware/FLEXI_HAL_5AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 73,280 | 43,012 | **30,268** | 365,440 | 338,872 |
-| [`printnc`](firmware/FLEXI_HAL_PRINTNC_20260225_220226_HF.uf2) | 30,476 | 30,476 | none | 267,736 | 266,144 |
-| [`3axis_prb`](firmware/FLEXI_HAL_3AXIS_PRB_20260225_220226_HF.uf2) | 30,316 | 30,316 | none | 267,132 | 265,540 |
-| [`4axis_prb`](firmware/FLEXI_HAL_4AXIS_PRB_20260225_220226_HF.uf2) | 30,448 | 30,448 | none | 269,460 | 267,668 |
-| [`5axis_prb`](firmware/FLEXI_HAL_5AXIS_PRB_20260225_220226_HF.uf2) | 30,800 | 30,800 | none | 270,664 | 268,848 |
+| [`ygang_eth_sd_prb_4x`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_4X_20260225_220226_W5500NET_HF.uf2) | 74,052 | 43,776 | **30,276** | 353,920 | 327,376 |
+| [`printnc_eth_sd`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_20260225_220226_W5500NET_HF.uf2) | 74,504 | 44,244 | **30,260** | 352,104 | 325,520 |
+| [`printnc_eth_sd_4x`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_4X_20260225_220226_W5500NET_HF.uf2) | 74,080 | 43,808 | **30,272** | 354,064 | 327,512 |
+| [`ygang_eth_sd_prb`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,632 | 325,296 |
+| [`3axis_eth_sd_prb`](firmware/FLEXI_HAL_3AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,816 | 43,544 | **30,272** | 350,952 | 324,584 |
+| [`4axis_eth_sd_prb`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,964 | 43,688 | **30,276** | 353,496 | 326,952 |
+| [`4axis_eth_sd_prb_door`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_DR_20260225_220226_W5500NET_HF.uf2) | 73,992 | 43,720 | **30,272** | 353,640 | 327,088 |
+| [`5axis_eth_sd_prb`](firmware/FLEXI_HAL_5AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,308 | 44,052 | **30,256** | 354,696 | 328,144 |
+| [`xgang_ygang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,044 | 43,780 | **30,264** | 351,856 | 325,512 |
+| [`xgang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,640 | 325,304 |
+| [`5axis_billmill_jerk`](firmware/FLEXI_HAL_5AXIS_billmill_jerk_20260225_220226_W5500NET_HF.uf2) | 71,852 | 41,588 | **30,264** | 355,584 | 329,032 |
+| [`3axis_billmill`](firmware/FLEXI_HAL_3AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 72,720 | 42,444 | **30,276** | 361,840 | 335,512 |
+| [`5axis_billmill`](firmware/FLEXI_HAL_5AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 73,280 | 43,012 | **30,268** | 365,440 | 338,904 |
+| [`printnc`](firmware/FLEXI_HAL_PRINTNC_20260225_220226_HF.uf2) | 30,476 | 30,476 | none | 267,736 | 266,176 |
+| [`3axis_prb`](firmware/FLEXI_HAL_3AXIS_PRB_20260225_220226_HF.uf2) | 30,316 | 30,316 | none | 267,132 | 265,572 |
+| [`4axis_prb`](firmware/FLEXI_HAL_4AXIS_PRB_20260225_220226_HF.uf2) | 30,448 | 30,448 | none | 269,460 | 267,692 |
+| [`5axis_prb`](firmware/FLEXI_HAL_5AXIS_PRB_20260225_220226_HF.uf2) | 30,800 | 30,800 | none | 270,664 | 268,880 |
 
 RAM and flash are what the linker reports, in bytes. The chip has 131,072 bytes of RAM and 458,752 bytes of flash after
 the bootloader. RAM not used here is left for the heap and the stack.
@@ -103,7 +101,8 @@ Known limits:
 1. **Save your settings.** Send `$$` and keep the answer. They should survive: the change adds its two settings after all
    the others and moves none of them. A test on one board kept all 147, but keep the copy.
 2. Pick the file for your machine in [`firmware/`](firmware). Use the same variant you run now. `_W5500NET` in the name
-   means the new networking, `_HF` hardware floating point.
+   means the new networking, `_HF` hardware floating point. A variant with another number of axes puts every setting back to
+   its default at the first start, as stock does.
 3. Put the board in its bootloader: send `$UF2`, or double-press reset. A USB drive appears.
 4. Copy the `.uf2` file onto that drive. The board restarts by itself.
 5. Send `$I`. With Ethernet you should see `[PLUGIN:W5500 sockets network v1.0]`. Compare `$$` with your copy.
@@ -129,6 +128,10 @@ remove the `pre:flexi_hardfloat.py` line there.
 - **`Src/driver.c`**: starts it in place of the stock one (three places and an include).
 - **`flexi_hardfloat.py`**: `-mfpu=fpv4-sp-d16 -mfloat-abi=hard` for the compiler and the linker.
 - **`platformio.ini`**: `NET_W5500_SOCKETS=1`, and the line that runs `flexi_hardfloat.py`.
+- **`keypad/keypad.c` and `flexihal_atc/flexihal_atc.c`**: a fix for a fault in the stock code. Both plugins use the spindle from
+  1 second after power-up, but there is none until start-up is finished, and start-up takes longer than that when the settings go
+  back to their defaults. The keypad plugin then read through an empty pointer. In software floating point nothing
+  shows; with the FPU the board crashed and answered nothing. Both now wait.
 - **`rgb/status_light.c`**: one duplicate function removed. Expatria's source points at a version of this plugin that was
   never published. The newest published one doesn't compile with the rest without this. Your status lights may differ
   slightly from Expatria's own release for the same reason.
@@ -149,7 +152,11 @@ grblHAL's core is untouched. `git log` has each step on its own, starting from t
 - The code was reviewed separately, and what it found is fixed or listed under the known limits.
 - Every `.uf2` starts at 0x08010000, after the bootloader, and is marked for the STM32F4.
 
-On a real A7, over USB, with `printnc_eth_sd` (22 December 2026), the file in `firmware/`:
+On a real A7 (22 December 2026), the files in `firmware/`: seven starts in a row, each after a change in the number of axes (3, 4
+and 5), so with the settings put back to their defaults each time. All seven answered.
+
+The tests below, with `printnc_eth_sd`, were done just before the keypad and tool changer fix, which is the only difference from the
+file in `firmware/`. Over USB:
 
 - It starts, and `$UF2` takes it back to the bootloader.
 - Free memory in `$I`: 33K with stock, 62K here.
