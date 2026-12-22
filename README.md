@@ -9,10 +9,8 @@ This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with 
 Everything else is as Expatria ships it: the same pins, plugins, build variants, motion settings, E-stop, door and probe
 protection. Each change can be turned off on its own.
 
-> **Bench tested, not machine tested.** One variant, `printnc_eth_sd`, has passed its USB and Ethernet tests on a real A7 with
-> nothing else connected. Five more have been started on it: `3axis_eth_sd_prb`, `4axis_eth_sd_prb`, `4axis_prb`,
-> `5axis_eth_sd_prb` and `printnc_eth_sd_4x`. The other 11 have only been built. Nothing has driven a machine. Treat it as a
-> preview.
+> **Bench tested, not machine tested.** All 17 variants have been started on a real A7 with nothing else connected, and answer over
+> USB. Only `printnc_eth_sd` has also been through the full USB and Ethernet tests. Nothing has driven a machine. Treat it as a preview.
 
 ## Why
 
@@ -152,8 +150,10 @@ grblHAL's core is untouched. `git log` has each step on its own, starting from t
 - The code was reviewed separately, and what it found is fixed or listed under the known limits.
 - Every `.uf2` starts at 0x08010000, after the bootloader, and is marked for the STM32F4.
 
-On a real A7 (22 December 2026), the files in `firmware/`: seven starts in a row, each after a change in the number of axes (3, 4
-and 5), so with the settings put back to their defaults each time. All seven answered.
+On a real A7 (22 December 2026), the files in `firmware/`: each of the 17 was flashed and started, and answered `$I` with the right
+number of axes, `?` and, for the 11 not started in an earlier round, `$$`. Most starts came after a change in the number of axes,
+so with the settings put back to their defaults. `5axis_billmill_jerk` has 3 axes, whatever its name says: Expatria's
+`platformio.ini` sets it so.
 
 The tests below, with `printnc_eth_sd`, were done just before the keypad and tool changer fix, which is the only difference from the
 file in `firmware/`. Over USB:
