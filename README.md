@@ -84,6 +84,8 @@ Known limits:
   long as the card takes over a few blocks. Avoid FTP while the machine is moving.
 - An FTP upload is written as `FTPTEMP.UPL` and gets its own name once it is complete. Replacing a file needs room on the
   card for both. A power cut during an upload can leave `FTPTEMP.UPL` behind; the next upload overwrites it.
+- Don't start a job on a file while a new version of it is uploading. The job normally ends the upload and runs the old
+  file. If the upload finishes in the instant the job starts, the file can be swapped under the job.
 - The DHCP client is simple: it repeats its request at a fixed interval. If a router stops answering halfway, unplug the
   cable and plug it back in, or restart the board.
 - A command the W5500 doesn't take is counted (`cr_stuck` in `$NETW`), not tried again.
