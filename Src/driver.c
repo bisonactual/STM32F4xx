@@ -68,6 +68,7 @@
 
 #if ETHERNET_ENABLE
   #include <enet.h>
+  #include "net_w5500.h"
 #endif
 
 #if (LIMIT_MASK|CONTROL_MASK|DEVICES_IRQ_MASK) != (LIMIT_MASK_SUM+CONTROL_MASK_SUM+DEVICES_IRQ_MASK_SUM)
@@ -2566,7 +2567,9 @@ static bool driver_setup (settings_t *settings)
 
     hal.settings_changed(settings, (settings_changed_flags_t){0});
 
-#if ETHERNET_ENABLE
+#if ETHERNET_ENABLE && NET_W5500_SOCKETS
+    net_w5500_start();
+#elif ETHERNET_ENABLE
     enet_start();
 #endif
 
@@ -3077,7 +3080,9 @@ bool driver_init (void)
     board_init();
 #endif
 
-#if ETHERNET_ENABLE
+#if ETHERNET_ENABLE && NET_W5500_SOCKETS
+    net_w5500_init();   // the W5500's own TCP/IP in place of lwIP (net_w5500.c)
+#elif ETHERNET_ENABLE
     enet_init();
 #endif
 
@@ -3097,6 +3102,10 @@ bool driver_init (void)
 #endif
 
 #include "grbl/plugins_init.h"
+
+#if ETHERNET_ENABLE && NET_W5500_SOCKETS
+    net_w5500_settings_init();  // its own two settings, last: no other block in the settings store moves
+#endif
 
 #if MPG_ENABLE == 1
     if(!hal.driver_cap.mpg_mode)
