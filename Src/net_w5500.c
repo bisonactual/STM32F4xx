@@ -301,11 +301,13 @@ static bool s_put_c (sess_t *s, uint8_t c)
         return false;
     }
 
-    uint_fast16_t next = BUFNEXT(s->txbuf.head, s->txbuf);
+    uint_fast16_t next;
 
-    if(s->txbuf.tail == next)
+    if(s->txbuf.tail == BUFNEXT(s->txbuf.head, s->txbuf))
         st.full_waits++;
-    while(s->txbuf.tail == next) {              // full: grblHAL's own wait, which runs the 1 ms task that drains it
+    // Full: grblHAL's own wait, which runs the 1 ms task that drains it. That task can write to this buffer too (another
+    // client connects), so next is worked out again after each wait.
+    while(s->txbuf.tail == (next = BUFNEXT(s->txbuf.head, s->txbuf))) {
         if(!hal.stream_blocking_callback() || !s->stream) {     // a reset, or the connection went meanwhile
             st.put_fails++;
             return false;
