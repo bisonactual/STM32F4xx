@@ -10,8 +10,7 @@ Everything else is as Expatria ships it: the same pins, plugins, build variants,
 protection. Each change can be turned off on its own.
 
 > **Bench tested, not machine tested.** One variant, `printnc_eth_sd`, has passed its USB and Ethernet tests on a real A7 with
-> nothing else connected. The other 16 variants have only been built, and DHCP hasn't been tried with this firmware. Nothing
-> has driven a machine. Treat it as a preview.
+> nothing else connected. The other 16 variants have only been built. Nothing has driven a machine. Treat it as a preview.
 
 ## Why
 
@@ -91,6 +90,8 @@ Known limits:
   cable and plug it back in, or restart the board.
 - A client that stays connected but stops reading makes the board wait once the buffers are full, until it reads or goes.
   The stock code waits in the same way.
+- After an FTP session the network code can keep looking at the chip with nothing to do. That took about 4% of the processor on
+  an idle board, until the next transfer, a cable pull or a restart.
 - A command the W5500 doesn't take is counted (`cr_stuck` in `$NETW`), not tried again.
 
 ## Installing
@@ -161,8 +162,9 @@ On the same A7 and firmware, over Ethernet through a router, with a fixed addres
 - A job from the SD card, in check mode, started during an upload of the same file: the upload ended and the job ran the old
   file to its end, with a telnet client asking for the status all the time.
 - The cable out for about 2 s, about 30 s, and about 10 s during an upload: telnet, websocket and FTP worked again each time.
+- DHCP (`$301=1`): an address from the router within 6 seconds of a restart; telnet, websocket, FTP and `$NETDNS` worked there.
 
-Still to do on a real A7: DHCP, and real motion.
+Still to do on a real A7: real motion.
 
 Not tested, and not planned: the board handing an address to a PC on a direct cable.
 
