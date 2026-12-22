@@ -50,6 +50,12 @@ is what grblHAL uses nearly everywhere; double precision stays in software.
 RAM and flash are what the linker reports, in bytes. The chip has 131,072 bytes of RAM and 458,752 bytes of flash after
 the bootloader. RAM not used here is left for the heap and the stack.
 
+Which change does what:
+
+- **RAM:** all of the saving comes from the networking. Hardware floating point changes no RAM figure.
+- **Flash:** about 25.5 KB of the saving comes from the networking, and 1.6 to 1.8 KB from hardware floating point.
+- **Speed:** any gain in motion planning comes from hardware floating point.
+
 The last four variants have no Ethernet, so they only get the floating point change.
 
 ## What works, and what doesn't
