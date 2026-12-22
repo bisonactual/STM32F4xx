@@ -29,19 +29,19 @@ is what grblHAL uses nearly everywhere; double precision stays in software.
 
 | Variant | RAM, stock | RAM, here | RAM saved | Flash, stock | Flash, here |
 |---|---:|---:|---:|---:|---:|
-| [`ygang_eth_sd_prb_4x`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_4X_20260225_220226_W5500NET_HF.uf2) | 74,052 | 43,776 | **30,276** | 353,920 | 327,040 |
-| [`printnc_eth_sd`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_20260225_220226_W5500NET_HF.uf2) | 74,504 | 44,244 | **30,260** | 352,104 | 325,184 |
-| [`printnc_eth_sd_4x`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_4X_20260225_220226_W5500NET_HF.uf2) | 74,080 | 43,808 | **30,272** | 354,064 | 327,184 |
-| [`ygang_eth_sd_prb`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,632 | 324,960 |
-| [`3axis_eth_sd_prb`](firmware/FLEXI_HAL_3AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,816 | 43,544 | **30,272** | 350,952 | 324,256 |
-| [`4axis_eth_sd_prb`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,964 | 43,688 | **30,276** | 353,496 | 326,616 |
-| [`4axis_eth_sd_prb_door`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_DR_20260225_220226_W5500NET_HF.uf2) | 73,992 | 43,720 | **30,272** | 353,640 | 326,760 |
-| [`5axis_eth_sd_prb`](firmware/FLEXI_HAL_5AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,308 | 44,052 | **30,256** | 354,696 | 327,808 |
-| [`xgang_ygang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,044 | 43,780 | **30,264** | 351,856 | 325,176 |
-| [`xgang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,640 | 324,968 |
-| [`5axis_billmill_jerk`](firmware/FLEXI_HAL_5AXIS_billmill_jerk_20260225_220226_W5500NET_HF.uf2) | 71,852 | 41,588 | **30,264** | 355,584 | 328,704 |
-| [`3axis_billmill`](firmware/FLEXI_HAL_3AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 72,720 | 42,444 | **30,276** | 361,840 | 335,176 |
-| [`5axis_billmill`](firmware/FLEXI_HAL_5AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 73,280 | 43,012 | **30,268** | 365,440 | 338,560 |
+| [`ygang_eth_sd_prb_4x`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_4X_20260225_220226_W5500NET_HF.uf2) | 74,052 | 43,776 | **30,276** | 353,920 | 327,352 |
+| [`printnc_eth_sd`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_20260225_220226_W5500NET_HF.uf2) | 74,504 | 44,244 | **30,260** | 352,104 | 325,496 |
+| [`printnc_eth_sd_4x`](firmware/FLEXI_HAL_PRINTNC_ETH_SD_4X_20260225_220226_W5500NET_HF.uf2) | 74,080 | 43,808 | **30,272** | 354,064 | 327,488 |
+| [`ygang_eth_sd_prb`](firmware/FLEXI_HAL_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,632 | 325,272 |
+| [`3axis_eth_sd_prb`](firmware/FLEXI_HAL_3AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,816 | 43,544 | **30,272** | 350,952 | 324,560 |
+| [`4axis_eth_sd_prb`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,964 | 43,688 | **30,276** | 353,496 | 326,928 |
+| [`4axis_eth_sd_prb_door`](firmware/FLEXI_HAL_4AXIS_ETH_SD_PRB_DR_20260225_220226_W5500NET_HF.uf2) | 73,992 | 43,720 | **30,272** | 353,640 | 327,064 |
+| [`5axis_eth_sd_prb`](firmware/FLEXI_HAL_5AXIS_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,308 | 44,052 | **30,256** | 354,696 | 328,112 |
+| [`xgang_ygang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_YGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 74,044 | 43,780 | **30,264** | 351,856 | 325,480 |
+| [`xgang_eth_sd_prb`](firmware/FLEXI_HAL_XGANG_ETH_SD_PRB_20260225_220226_W5500NET_HF.uf2) | 73,956 | 43,700 | **30,256** | 351,640 | 325,280 |
+| [`5axis_billmill_jerk`](firmware/FLEXI_HAL_5AXIS_billmill_jerk_20260225_220226_W5500NET_HF.uf2) | 71,852 | 41,588 | **30,264** | 355,584 | 329,000 |
+| [`3axis_billmill`](firmware/FLEXI_HAL_3AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 72,720 | 42,444 | **30,276** | 361,840 | 335,488 |
+| [`5axis_billmill`](firmware/FLEXI_HAL_5AXIS_billmill_nojerk_20260225_220226_W5500NET_HF.uf2) | 73,280 | 43,012 | **30,268** | 365,440 | 338,872 |
 | [`printnc`](firmware/FLEXI_HAL_PRINTNC_20260225_220226_HF.uf2) | 30,476 | 30,476 | none | 267,736 | 266,144 |
 | [`3axis_prb`](firmware/FLEXI_HAL_3AXIS_PRB_20260225_220226_HF.uf2) | 30,316 | 30,316 | none | 267,132 | 265,540 |
 | [`4axis_prb`](firmware/FLEXI_HAL_4AXIS_PRB_20260225_220226_HF.uf2) | 30,448 | 30,448 | none | 269,460 | 267,668 |
@@ -64,7 +64,7 @@ The last four variants have no Ethernet, so they only get the floating point cha
 |---|---|---|
 | Telnet | yes | yes |
 | Websocket | yes | yes |
-| FTP to the SD card | yes | yes, one client at a time. An upload that breaks off is deleted, not left half written |
+| FTP to the SD card | yes | yes, one client at a time. An upload that breaks off is deleted, and the file it was to replace stays |
 | Static address, and handing an address to a PC plugged straight in | yes | yes, and `$795=0` turns the address server off |
 | DHCP (`$301=1`) | yes | yes |
 | AutoIP (`$301=2`) | listed | treated as DHCP |
@@ -82,6 +82,8 @@ Known limits:
 
 - One pass of the network code has no time limit. With a slow SD card, an FTP transfer can hold up the main loop for as
   long as the card takes over a few blocks. Avoid FTP while the machine is moving.
+- An FTP upload is written as `FTPTEMP.UPL` and gets its own name once it is complete. Replacing a file needs room on the
+  card for both. A power cut during an upload can leave `FTPTEMP.UPL` behind; the next upload overwrites it.
 - The DHCP client is simple: it repeats its request at a fixed interval. If a router stops answering halfway, unplug the
   cable and plug it back in, or restart the board.
 - A command the W5500 doesn't take is counted (`cr_stuck` in `$NETW`), not tried again.
@@ -137,7 +139,8 @@ grblHAL's core is untouched. `git log` has each step on its own, starting from t
 - The code was reviewed separately, and what it found is fixed or listed under the known limits.
 - Every `.uf2` starts at 0x08010000, after the bootloader, and is marked for the STM32F4.
 
-On a real A7, over USB, with `printnc_eth_sd` (22 December 2026):
+On a real A7, over USB, with `printnc_eth_sd` (22 December 2026). That was the build of commit 31dde43; three fixes in the
+networking have been made since, and the firmware here has not been on a board yet:
 
 - It starts, and `$UF2` takes it back to the bootloader.
 - Free memory in `$I`: 33K with stock, 62K here.
