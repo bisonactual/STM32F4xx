@@ -14,9 +14,6 @@ Expatria's Blurb:
 
 Optimized build for Flexi-HAL CNC Controller.
 
-Changes for Flexi Support:
-
-Networking plugin lwipopts.h #define MEM_NUM_PBUF 24 #define MEM_NUM_TCP_PCB 8 #define PBUF_POOL_SIZE 24
 A grblHAL driver for the STM32F401xC, STM32F407xx, STM32F411xE and STM32F446xx ARM processors.
 
 Loosely based on code from robomechs 6-AXIS-USBCNC-GRBL port, updated for STM32CubeIDE and the latest STM HAL drivers where appropriate.
@@ -49,6 +46,11 @@ for a static address (none by default).
 
 `$NETW`, `$NETX` and `$NETS` print network counters, for fault finding. `$NETDNS=<name>` looks a name up, and only works
 when the machine is idle.
+
+Small changes/warnings:
+
+**A crash fix in Expatria's pendant and tool changer code.** Both could use the spindle before start-up had finished. With the FPU on, that could crash the board after switching to a variant with a different number of axes.
+**Don't use FTP while the machine is moving.** A slow SD card can hold up the main loop during a transfer.
 
 ## Installing
 
