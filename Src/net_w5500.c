@@ -1574,6 +1574,11 @@ static void ftp_finish (const char *msg)
 // The data connection: a listing or a file out, a file in; the end of each, 226 (or why not).
 static void ftp_data_poll (void)
 {
+    if(stream_is_file()) {                  // a job from a file has started: the card is its
+        ftp_finish("451 Requested action aborted: local error in processing.");
+        return;
+    }
+
     uint8_t ir = getSn_IR(SOCK_FTPD), sr = getSn_SR(SOCK_FTPD);
 
     if(ir) {
