@@ -1243,6 +1243,7 @@ static struct {
     bool source_done, failed;
     uint32_t sessions, retr_bytes, stor_bytes, transfers;
 } ftp = { .pasv_port = 4096 };
+static uint32_t ftp_wait_ms;    // since when the client's data connection is waited for (0: not yet)
 
 static void ftp_reply (const char *fmt, ...)
 {
@@ -1295,6 +1296,7 @@ static void ftp_data_close (void)
         cmd(SOCK_FTPD, Sn_CR_DISCON);
     ftp.xfer = Ftp_None;
     ftp.data_open = ftp.data_wanted = ftp.dsending = ftp.source_done = ftp.failed = false;
+    ftp_wait_ms = 0;
 }
 
 // A transfer: the data connection (listening since PASV, or made now to the PORT address), then 150.
@@ -1309,6 +1311,7 @@ static void ftp_start (ftp_xfer_t xfer, const char *msg150)
 {
     ftp.xfer = xfer;
     ftp.source_done = ftp.failed = false;
+    ftp_wait_ms = 0;
     ftp.transfers++;
     if(!ftp.passive) {
         ftp_data_reset();
@@ -1559,7 +1562,6 @@ static void ftp_finish (const char *msg)
 // The data connection: a listing or a file out, a file in; the end of each, 226 (or why not).
 static void ftp_data_poll (void)
 {
-    static uint32_t t_wait;
     uint8_t ir = getSn_IR(SOCK_FTPD), sr = getSn_SR(SOCK_FTPD);
 
     if(ir) {
@@ -1574,14 +1576,11 @@ static void ftp_data_poll (void)
             return;
         if(sr == SOCK_ESTABLISHED || sr == SOCK_CLOSE_WAIT) {   // CLOSE_WAIT: a small file, sent and closed already
             ftp.data_open = true;
-            t_wait = 0;
         } else {
-            if(!t_wait)
-                t_wait = hal.get_elapsed_ticks();
-            if(ftp.failed || hal.get_elapsed_ticks() - t_wait > 15000u) {   // the client never connected
-                t_wait = 0;
+            if(!ftp_wait_ms)
+                ftp_wait_ms = hal.get_elapsed_ticks();
+            if(ftp.failed || hal.get_elapsed_ticks() - ftp_wait_ms > 15000u)    // the client never connected
                 ftp_finish("425 Can't open data connection.");
-            }
             return;
         }
     }
