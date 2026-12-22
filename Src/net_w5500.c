@@ -82,6 +82,7 @@
 #define NET_LINK_MS     200     // how often the PHY's link bit is read
 #define NET_HOUSE_MS    50      // how often the connections are looked after without an interrupt
 #define NET_CR_SPINS    1000    // the chip takes a command in microseconds: a bound, not a wait
+#define NET_INNER_MS    250     // the longest one pass of the task waits to send what grblHAL writes from inside it
 #define WS_PING_MS      3000    // a websocket ping after this long without output (as grblHAL's)
 #define WS_HTTP_MAX     512     // the longest upgrade request taken
 #define WS_CTL_MAX      125     // a control frame's payload (RFC 6455)
@@ -264,8 +265,36 @@ static uint16_t s_tx_count (sess_t *s)
     return BUFCOUNT(head, tail, sizeof(s->txbuf.data));
 }
 
+static bool in_pass;            // the network task is running (net_poll)
+static uint32_t pass_ms;        // since when
+
+static void s_send (sess_t *s);
+
+// Room in a full send buffer when grblHAL writes from inside the network task (its messages as a stream connects or
+// goes): the task does not run inside itself, so the sending is done here, for a bounded time. False: still full.
+static bool s_make_room (sess_t *s)
+{
+    while(s->txbuf.tail == BUFNEXT(s->txbuf.head, s->txbuf)) {
+        if(s->sr != SOCK_ESTABLISHED || getSn_SR(s->sn) != SOCK_ESTABLISHED ||
+            hal.get_elapsed_ticks() - pass_ms > NET_INNER_MS || !hal.stream_blocking_callback())
+            return false;
+        if(getSn_IR(s->sn) & Sn_IR_SENDOK) {
+            setSn_IR(s->sn, Sn_IR_SENDOK);
+            s->sending = false;
+        }
+        s_send(s);
+    }
+
+    return true;
+}
+
 static bool s_put_c (sess_t *s, uint8_t c)
 {
+    if(in_pass && !s_make_room(s)) {
+        st.put_fails++;
+        return false;
+    }
+
     uint_fast16_t next = BUFNEXT(s->txbuf.head, s->txbuf);
 
     if(s->txbuf.tail == next)
@@ -1676,10 +1705,17 @@ static struct { uint64_t cyc; uint32_t calls, max_cyc; } cpu;
 
 static void net_poll_pass (void *data);
 
+// Not inside itself: grblHAL's stream switch can wait 100 ms (hal.delay_ms), which runs the 1 ms tasks, this one too.
 static void net_poll (void *data)
 {
+    if(in_pass)
+        return;
+
     uint32_t c0 = DWT->CYCCNT;
+    in_pass = true;
+    pass_ms = hal.get_elapsed_ticks();
     net_poll_pass(data);
+    in_pass = false;
     uint32_t c = DWT->CYCCNT - c0;
     cpu.cyc += c;
     cpu.calls++;
