@@ -83,6 +83,7 @@
 #define NET_LINK_MS     200     // how often the PHY's link bit is read
 #define NET_HOUSE_MS    50      // how often the connections are looked after without an interrupt
 #define NET_CR_SPINS    1000    // the chip takes a command in microseconds: a bound, not a wait
+#define NET_KEEPALIVE   2       // x 5 s without traffic, then the chip asks whether the client is still there
 #define NET_INNER_MS    250     // the longest one pass of the task waits to send what grblHAL writes from inside it
 #define WS_PING_MS      3000    // a websocket ping after this long without output (as grblHAL's)
 #define WS_HTTP_MAX     512     // the longest upgrade request taken
@@ -371,6 +372,16 @@ static void s_drop_stream (sess_t *s)
         stream_disconnect(t);
     }
     s->sending = s->rx_pending = false;
+}
+
+// The cable is out: the chip would keep the connection open and never give it back to the stream.
+static void s_link_lost (sess_t *s)
+{
+    cmd(s->sn, Sn_CR_CLOSE);
+    setSn_IR(s->sn, 0xFF);
+    s->sr = SOCK_CLOSED;
+    s->ctl_out_n = 0;
+    s->close_after = false;
 }
 
 static void s_reset (sess_t *s)
@@ -696,6 +707,8 @@ static void s_open (sess_t *s, uint16_t port)
     setSn_MR(s->sn, Sn_MR_TCP | Sn_MR_ND);
     setSn_PORT(s->sn, port);
     setSn_IMR(s->sn, Sn_IR_CON | Sn_IR_DISCON | Sn_IR_RECV | Sn_IR_TIMEOUT | Sn_IR_SENDOK);
+    if(s->kind == Sess_Telnet)                  // the websocket has its ping
+        setSn_KPALVTR(s->sn, NET_KEEPALIVE);
     cmd(s->sn, Sn_CR_OPEN);
 }
 
@@ -1614,6 +1627,19 @@ static void ftp_data_poll (void)
     }
 }
 
+// The cable is out: the transfer given up, both connections closed.
+static void ftp_link_lost (void)
+{
+    ftp_data_close();
+    cmd(SOCK_FTPD, Sn_CR_CLOSE);
+    cmd(SOCK_FTP, Sn_CR_CLOSE);
+    setSn_IR(SOCK_FTPD, 0xFF);
+    setSn_IR(SOCK_FTP, 0xFF);
+    ftp.sr = SOCK_CLOSED;
+    ftp.line_n = ftp.out_n = 0;
+    ftp.sending = ftp.quit = ftp.passive = false;
+}
+
 static void ftp_poll (void)
 {
     uint8_t ir = getSn_IR(SOCK_FTP), sr = getSn_SR(SOCK_FTP), prev = ftp.sr;
@@ -1632,6 +1658,7 @@ static void ftp_poll (void)
             setSn_MR(SOCK_FTP, Sn_MR_TCP | Sn_MR_ND);
             setSn_PORT(SOCK_FTP, network.ftp_port);
             setSn_IMR(SOCK_FTP, Sn_IR_CON | Sn_IR_DISCON | Sn_IR_RECV | Sn_IR_TIMEOUT | Sn_IR_SENDOK);
+            setSn_KPALVTR(SOCK_FTP, NET_KEEPALIVE);
             cmd(SOCK_FTP, Sn_CR_OPEN);
             break;
 
@@ -1757,6 +1784,11 @@ static void net_poll_pass (void *data)
                     dhcp_client_start();        // a new link may be a new network: an address afresh
             }
             if(!up) {
+#if FTP_ENABLE
+                ftp_link_lost();
+#endif
+                s_link_lost(&tn);               // both closed before grblHAL's messages about the switch
+                s_link_lost(&ws);
                 s_drop_stream(&tn);
                 s_drop_stream(&ws);
             }
