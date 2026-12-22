@@ -1,11 +1,11 @@
-# Flexi-HAL A7 firmware: IwIP removed in favour of networking on the W5500 chip, and hardware floating point enabled
+# Flexi-HAL A7 firmware: lwIP removed in favour of networking on the W5500 chip, and hardware floating point enabled
 
-This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with two changes:
+This is the stock grblHAL firmware for Expatria's Flexi-HAL A7 (STM32F446) with two (+1?) changes:
 
 Based on the expatria fork, and likely not available in the web builder.
 
-1. **Ethernet runs on the W5500 chip's own TCP/IP** instead of the lwIP library. That gives back **about 30 KB of RAM** or about 25% of the total MCU RAM. Networking is around 30% faster, and doesn't harrass the 446. It should also be more resistant to network drops, unplugging and replugging the cable will keep the board responsive.
-2. **Floating point runs on the processor's own unit** (FPU) instead of in software. This is likely just fixing a bug nobody noticed as there's very little maths done on the MCU.
+1. **Ethernet runs on the W5500 chip's own TCP/IP** instead of the lwIP library. That gives back **about 30 KB of RAM** or about 25% of the total MCU RAM. Networking is around 30% faster, and doesn't harass the 446. It should also be more resistant to network drops, unplugging and replugging the cable will keep the board responsive.
+2. **Floating point runs on the processor's own unit** (FPU) instead of in software. This is likely just fixing a bug nobody noticed as only the planner uses FP and very little other maths is done.
 3. **A Secret feature from expatria that already existed** $UF2 enters UF2 mode.
 
 Everything else is as Expatria ships. 
@@ -50,6 +50,7 @@ when the machine is idle.
 Small changes/warnings:
 
 **A crash fix in Expatria's pendant and tool changer code.** Both could use the spindle before start-up had finished. With the FPU on, that could crash the board after switching to a variant with a different number of axes.
+
 **Don't use FTP while the machine is moving.** A slow SD card can hold up the main loop during a transfer.
 
 ## Installing
