@@ -21,8 +21,11 @@ for e in "${envs[@]}"; do
     grep -E '^(RAM|Flash):' firmware/build.log
     f=$(ls FLEXI_HAL_*_2026*.uf2)
     name=${f%.uf2}
-    # the variants with Ethernet carry the change: their names say so
+    # what the image has, in its name: networking on the W5500, hardware float (the ELF header's flag)
     if grep -aq "W5500 sockets network" ".pio/build/$e/firmware.bin"; then name=${name}_W5500NET; fi
+    if python -c "import sys; sys.exit(not open(sys.argv[1], 'rb').read(40)[37] & 4)" ".pio/build/$e/firmware.elf"; then
+        name=${name}_HF
+    fi
     mv "$f" "firmware/$name.uf2"
     ram=$(sed -n 's/^RAM:.*used \([0-9]*\) bytes.*/\1/p' firmware/build.log)
     flash=$(sed -n 's/^Flash:.*used \([0-9]*\) bytes.*/\1/p' firmware/build.log)
